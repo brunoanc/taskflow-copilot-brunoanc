@@ -1,0 +1,45 @@
+ specs/overdue.md                                   | 42 ++++++++++++++++++++++
+ .../com/taskflow/controller/TaskController.java    |  8 +++++
+ .../java/com/taskflow/service/TaskService.java     | 11 ++++++
+ .../com/taskflow/slice/TaskControllerTest.java     | 25 +++++++++++++
+ .../java/com/taskflow/unit/TaskServiceTest.java    | 42 ++++++++++++++++++++++
+ 5 files changed, 128 insertions(+)
+25	0	src/test/java/com/taskflow/slice/TaskControllerTest.java
+42	0	src/test/java/com/taskflow/unit/TaskServiceTest.java
++    /** GET /tasks/overdue — tareas vencidas de todos los proyectos, la más vencida primero. */
++    /**
++     * Tareas vencidas de todos los proyectos (GET /tasks/overdue). La regla es la del
++     * dominio, Task.estaVencida(); el orden, TaskOrders.POR_FECHA: la más vencida primero.
++     */
++    // ==================== Listado de vencidas ====================
++    // La lista la fija el mock: aquí se prueba que la RUTA llega al método nuevo (200, no el 400 de
++    // /tasks/{id}) y que el JSON trae los campos del TaskResponse. El orden se prueba en TaskServiceTest.
++    // ==================== Listado de vencidas ====================
++            // El repositorio las entrega como 1, 5: sin el .sorted(TaskOrders.POR_FECHA) este assert falla.
++    /** Fabrica una Task REAL con estado, responsable y fecha a elección (null = sin responsable / sin fecha). */
+MUTANTE: quitado .sorted(TaskOrders.POR_FECHA) de vencidas()
+
+[ERROR] [7mTests run: 9, Failures: 1, Errors: 0, Skipped: 0[0m
+[ERROR] [7mBUILD[0m FAILURE
+RESTAURADO: TaskService.java quedó exactamente como estaba.
++            description = "Tareas con fecha pasada que no están DONE (Task.estaVencida()), por dueDate ascendente.")
++     * dominio, Task.estaVencida(); el orden, TaskOrders.POR_FECHA: la más vencida primero.
++                .filter(Task::estaVencida)
++                .sorted(TaskOrders.POR_FECHA)
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.908 s -- in com.taskflow.slice.ProjectControllerTest
+[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.058 s -- in com.taskflow.slice.TaskRepositoryTest
+[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.283 s -- in com.taskflow.slice.TaskControllerTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.588 s -- in com.taskflow.integration.AuthControllerTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.262 s -- in com.taskflow.integration.FlujoCompletoE2ETest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.385 s -- in com.taskflow.integration.SecurityRulesTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.504 s -- in com.taskflow.integration.TaskflowApiApplicationTests
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.018 s -- in com.taskflow.integration.InfoControllerTest
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.159 s -- in com.taskflow.unit.ReportServiceTest
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.034 s -- in com.taskflow.unit.TaskValidationTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.005 s -- in com.taskflow.unit.TaskServiceTest$Vencidas
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.007 s -- in com.taskflow.unit.TaskServiceTest$Eliminar
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.005 s -- in com.taskflow.unit.TaskServiceTest$CambiarStatus
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.003 s -- in com.taskflow.unit.TaskServiceTest$Crear
+[INFO] Tests run: 0, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.023 s -- in com.taskflow.unit.TaskServiceTest
+[INFO] Tests run: 70, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
