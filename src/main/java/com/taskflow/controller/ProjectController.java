@@ -2,6 +2,7 @@ package com.taskflow.controller;
 
 import com.taskflow.dto.ProjectRequest;
 import com.taskflow.dto.ProjectResponse;
+import com.taskflow.dto.ProjectSummaryResponse;
 import com.taskflow.dto.TaskResponse;
 import com.taskflow.exception.ProjectNotFoundException;
 import com.taskflow.mapper.ProjectMapper;
@@ -64,6 +65,16 @@ public class ProjectController {
         Project proyecto = projectService.buscarPorId(id)
                 .orElseThrow(() -> new ProjectNotFoundException(id));
         return ProjectMapper.aResponse(proyecto);
+    }
+
+    /** GET /projects/{id}/summary — resumen de tareas; 404 uniforme si no existe el proyecto. */
+    @Operation(summary = "Obtiene el resumen de un proyecto",
+            description = "Devuelve el total de tareas, sus conteos por estado y cuántas están vencidas. 404 si el proyecto no existe.")
+    @GetMapping("/projects/{id}/summary")
+    public ProjectSummaryResponse getResumen(@PathVariable("id") Long id) {
+        Project proyecto = projectService.buscarPorId(id)
+                .orElseThrow(() -> new ProjectNotFoundException(id));
+        return projectService.resumen(proyecto);
     }
 
     /**
