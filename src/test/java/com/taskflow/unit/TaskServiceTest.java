@@ -188,6 +188,34 @@ class TaskServiceTest {
         }
     }
 
+    @Nested
+    @DisplayName("sinResponsable")
+    class SinResponsable {
+
+        @Test
+        void sinResponsable_filtraYOrdenaPorFechaConNulosAlFinal() {
+            Task sinResponsableEn10Dias = tareaCon(10L, TaskStatus.IN_PROGRESS, null, HOY.plusDays(10));
+            Task conResponsable = tareaCon(11L, TaskStatus.DONE, 5L, HOY.plusDays(1));
+            Task sinResponsableSinFecha = tareaCon(12L, TaskStatus.TODO, null, null);
+            Task sinResponsableEn2Dias = tareaCon(13L, TaskStatus.DONE, null, HOY.plusDays(2));
+            when(repository.findAll()).thenReturn(List.of(
+                    sinResponsableEn10Dias, conResponsable, sinResponsableSinFecha, sinResponsableEn2Dias));
+
+            List<Long> ids = service.sinResponsable().stream().map(Task::getId).toList();
+
+            assertEquals(List.of(13L, 10L, 12L), ids);
+        }
+
+        @Test
+        void sinResponsable_sinTareasDevuelveListaVacia() {
+            when(repository.findAll()).thenReturn(List.of(
+                    tareaCon(1L, TaskStatus.TODO, 5L, HOY.plusDays(1)),
+                    tareaCon(2L, TaskStatus.DONE, 6L, null)));
+
+            assertEquals(List.of(), service.sinResponsable());
+        }
+    }
+
     /** Fabrica una Task REAL con estado, responsable y fecha a elección (null = sin responsable / sin fecha). */
     private Task tareaCon(Long id, TaskStatus status, Long assigneeId, LocalDate dueDate) {
         try {
