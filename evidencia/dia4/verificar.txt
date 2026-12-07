@@ -1,7 +1,7 @@
 Repositorio: /home/bruno/academia/taskflow-copilot-brunoanc
 URL de la app: http://127.0.0.1:8080
 Empaquetando con Maven (mvn -q package -DskipTests), tarda unos segundos...
-App arrancando (PID 78763). Esperando a que /info responda...
+App arrancando (PID 83767). Esperando a que /info responda...
 App lista en 4 s.
 [OK]    GET /tasks/overdue devuelve solo la tarea 7
 [OK]    GET /tasks/unassigned devuelve las tareas 4 y 6
@@ -10,6 +10,6 @@ App lista en 4 s.
 [OK]    GET /projects/3/summary
 [OK]    GET /projects/99/summary responde 404
 [OK]    GET /projects/1/summary sin token responde 401
-App detenida (PID 78763).
+App detenida (PID 83767).
 [OK]    App apagada: el puerto 8080 ya no responde
 RESULTADO: 8/8 OK
