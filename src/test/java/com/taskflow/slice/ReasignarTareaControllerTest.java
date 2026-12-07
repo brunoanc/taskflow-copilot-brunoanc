@@ -20,7 +20,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import java.util.Optional;
 
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.nullable;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -86,9 +86,17 @@ class ReasignarTareaControllerTest {
 
     @Test
     void patchAssignee_sinAssigneeId_devuelve400YSinReasignar() throws Exception {
+        when(taskService.buscarPorId(6L)).thenReturn(Optional.of(tarea(6L, TaskStatus.TODO, 1L)));
+
         mockMvc.perform(patch("/tasks/6/assignee")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors[0]").value(containsString("assigneeId")));
+
+        mockMvc.perform(patch("/tasks/6/assignee")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"assigneeId\":null}"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.errors[0]").value(containsString("assigneeId")));
 
@@ -98,7 +106,7 @@ class ReasignarTareaControllerTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.errors[0]").value(containsString("assigneeId")));
 
-        verify(taskService, never()).reasignar(any(Task.class), any(Long.class));
+        verify(taskService, never()).reasignar(any(Task.class), nullable(Long.class));
     }
 
     private Task tarea(Long id, TaskStatus status, Long assigneeId) throws TaskValidationException {

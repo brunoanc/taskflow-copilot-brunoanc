@@ -72,10 +72,10 @@ index 34b4894..9bfc57f 100644
       * solo camino para "cambiar de estado", que además hereda la traducción a 422.
 diff --git a/src/test/java/com/taskflow/slice/ReasignarTareaControllerTest.java b/src/test/java/com/taskflow/slice/ReasignarTareaControllerTest.java
 new file mode 100644
-index 0000000..5caa85d
+index 0000000..077a1d9
 --- /dev/null
 +++ b/src/test/java/com/taskflow/slice/ReasignarTareaControllerTest.java
-@@ -0,0 +1,108 @@
+@@ -0,0 +1,116 @@
 +package com.taskflow.slice;
 +
 +import com.taskflow.controller.TaskController;
@@ -98,7 +98,7 @@ index 0000000..5caa85d
 +import java.util.Optional;
 +
 +import static org.mockito.ArgumentMatchers.any;
-+import static org.mockito.ArgumentMatchers.eq;
++import static org.mockito.ArgumentMatchers.nullable;
 +import static org.mockito.Mockito.doThrow;
 +import static org.mockito.Mockito.never;
 +import static org.mockito.Mockito.verify;
@@ -164,9 +164,17 @@ index 0000000..5caa85d
 +
 +    @Test
 +    void patchAssignee_sinAssigneeId_devuelve400YSinReasignar() throws Exception {
++        when(taskService.buscarPorId(6L)).thenReturn(Optional.of(tarea(6L, TaskStatus.TODO, 1L)));
++
 +        mockMvc.perform(patch("/tasks/6/assignee")
 +                        .contentType(MediaType.APPLICATION_JSON)
 +                        .content("{}"))
++                .andExpect(status().isBadRequest())
++                .andExpect(jsonPath("$.errors[0]").value(containsString("assigneeId")));
++
++        mockMvc.perform(patch("/tasks/6/assignee")
++                        .contentType(MediaType.APPLICATION_JSON)
++                        .content("{\"assigneeId\":null}"))
 +                .andExpect(status().isBadRequest())
 +                .andExpect(jsonPath("$.errors[0]").value(containsString("assigneeId")));
 +
@@ -176,7 +184,7 @@ index 0000000..5caa85d
 +                .andExpect(status().isBadRequest())
 +                .andExpect(jsonPath("$.errors[0]").value(containsString("assigneeId")));
 +
-+        verify(taskService, never()).reasignar(any(Task.class), any(Long.class));
++        verify(taskService, never()).reasignar(any(Task.class), nullable(Long.class));
 +    }
 +
 +    private Task tarea(Long id, TaskStatus status, Long assigneeId) throws TaskValidationException {
